@@ -1,76 +1,143 @@
-import streamlit as st
 import time
+import numpy as np
+import pandas as pd
+import streamlit as st
+from streamlit_option_menu import option_menu
 
-# Title
-st.title("Business Dashboard with Streamlit Layouts")
+# ---------------------------------------------------------
+# 1. SIDEBAR & OPTION MENU (st.sidebar, option_menu)
+# ---------------------------------------------------------
+with st.sidebar:
+    selected = option_menu(
+        menu_title="Cheat Sheet Menu",
+        options=["Text & Inputs", "Layouts & Containers", "Data & Charts"],
+        icons=["1-circle-fill", "2-circle-fill", "3-circle-fill"],
+        menu_icon="emoji-smile-fill",
+        default_index=0,
+    )
 
-# Objective
-st.write("Objective: To demonstrate the usage of columns, tabs, and dynamic containers in a business dashboard.")
+# ---------------------------------------------------------
+# 2. TOP-LEVEL TITLES & HEADINGS (st.title, st.markdown)
+# ---------------------------------------------------------
+st.title("ISOM3400 Streamlit Cheat Sheet Visualizer")
+st.markdown("Interactive visual reference for **every** Streamlit function on your exam.")
 
-# Columns Layout
-col1, col2, col3 = st.columns(3)
-with col1:
-    st.header("Q1 2024")
-    st.write("Revenue: $1.2M")
-with col2:
-    st.header("Q2 2024")
-    st.write("Revenue: $1.5M")
-with col3:
-    st.header("Q3 2024")
-    st.write("Revenue: $1.3M")
+# =========================================================
+# PAGE 1: TEXT, INPUT WIDGETS & FEEDBACK
+# =========================================================
+if selected == "Text & Inputs":
+    st.header("1. Text & Headings")
+    st.subheader("st.title(), st.header(), st.subheader(), st.write(), st.markdown()")
+    st.write("st.write() displays plain text, numbers, dictionaries, and DataFrames:")
+    st.write({"Course": "ISOM3400", "Exam_Year": 2026})
+    st.markdown("**Markdown** supports *italics*, **bold**, and bullet points.")
 
-# Tabs Layout
-tab1, tab2, tab3 = st.tabs(["Sales Data", "Customer Insights", "Market Trends"])
-with tab1:
-    st.write("Content for Sales Data")
-    sales_data = {
-        "Q1 2024": "$1.2M",
-        "Q2 2024": "$1.5M",
-        "Q3 2024": "$1.3M",
-        "Q4 2024": "$1.6M"
-    }
-    for quarter, revenue in sales_data.items():
-        st.write(f"{quarter}: {revenue}")
-with tab2:
-    st.write("Content for Customer Insights")
-    customer_feedback = [
-        "Great service!",
-        "Very satisfied with the product quality.",
-        "Quick delivery and excellent support."
-    ]
-    for feedback in customer_feedback:
-        st.write(f"- {feedback}")
-with tab3:
-    st.write("Content for Market Trends")
-    market_trends = {
-        "Eco-friendly products": "Increasing demand",
-        "Online shopping": "Continued growth",
-        "Subscription services": "Rising popularity"
-    }
-    for trend, status in market_trends.items():
-        st.write(f"{trend}: {status}")
+    st.header("2. Input Widgets & Feedback")
 
-with st.expander("More Information"):
-    st.write("Additional details on data collection methods.")
-    st.write("Data was collected through surveys and sales reports.")
+    # st.text_input()
+    student_name = st.text_input("st.text_input() — Enter your name:", value="Alex")
 
-# Dynamic Containers
-placeholder = st.empty()
+    # st.number_input()
+    age = st.number_input(
+        "st.number_input() — Enter a number:",
+        min_value=0,
+        max_value=120,
+        value=21,
+    )
 
-# Simulate loading data and updating the placeholder
-for i in range(5):
-    placeholder.write(f"Loading data... {i*20}% complete")
-    time.sleep(1)
+    # st.slider()
+    threshold = st.slider(
+        "st.slider() — Select a threshold:",
+        min_value=0,
+        max_value=100,
+        value=50,
+    )
 
-# Once loading is complete, display the final message
-placeholder.write("Data loading complete. Displaying business insights.")
+    # st.selectbox()
+    region = st.selectbox(
+        "st.selectbox() — Choose a region:",
+        options=["Kowloon", "Hong Kong Island", "New Territories"],
+    )
 
-# Display dynamic business insights
-business_insights = [
-    "Revenue increased by 15% in Q1 2024.",
-    "Customer satisfaction improved by 10%.",
-    "Market trends show a growing demand for eco-friendly products."
-]
-for insight in business_insights:
-    placeholder.write(insight)
-    time.sleep(2)
+    # st.metric()
+    st.metric(label="st.metric() — Selected Threshold", value=f"{threshold}%", delta="+5%")
+
+    # st.button() + st.success()
+    if st.button("st.button() — Submit Inputs"):
+        st.success(
+            f"st.success() — Saved! Name: {student_name}, Age: {age}, "
+            f"Region: {region}, Threshold: {threshold}"
+        )
+
+# =========================================================
+# PAGE 2: LAYOUTS & DYNAMIC CONTAINERS
+# =========================================================
+elif selected == "Layouts & Containers":
+    st.header("3. Columns Layout — st.columns()")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.subheader("Column 1")
+        st.write("Revenue: HK$ 1.2M")
+    with col2:
+        st.subheader("Column 2")
+        st.write("Revenue: HK$ 1.5M")
+    with col3:
+        st.subheader("Column 3")
+        st.write("Revenue: HK$ 1.3M")
+
+    st.header("4. Tabs Layout — st.tabs()")
+    tab1, tab2, tab3 = st.tabs(["Sales Data", "Customer Insights", "Market Trends"])
+    with tab1:
+        st.write("Tab 1 content: Quarterly sales summary.")
+    with tab2:
+        st.write("Tab 2 content: High customer satisfaction.")
+    with tab3:
+        st.write("Tab 3 content: Eco-friendly demand rising.")
+
+    st.header("5. Collapsible Section — st.expander()")
+    with st.expander("Click to expand — st.expander()"):
+        st.write("Hidden details stay collapsed until the user clicks the header.")
+
+    st.header("6. Dynamic Single-Element Container — st.empty()")
+    if st.button("Run st.empty() Loading Simulation"):
+        placeholder = st.empty()
+        for i in range(1, 6):
+            placeholder.write(f"Loading data... {i * 20}% complete")
+            time.sleep(0.3)
+        placeholder.success("Data loading complete!")
+
+# =========================================================
+# PAGE 3: PANDAS TABLES & CHARTS
+# =========================================================
+elif selected == "Data & Charts":
+    st.header("7. Tables & Filtering — st.dataframe(), st.table(), st.data_editor()")
+
+    # Sample Pandas DataFrame + NumPy
+    df = pd.DataFrame({
+        "Month": ["Jan", "Feb", "Mar", "Apr"],
+        "Sales": [1200, 1800, 900, 1500],
+        "Random_Target": np.random.randint(800, 1600, size=4),
+    })
+
+    min_sales = st.slider("Filter minimum sales:", min_value=0, max_value=2000, value=1000)
+    filtered_df = df[df["Sales"] >= min_sales]
+
+    st.subheader("st.dataframe() — Interactive & Non-Editable (Most Common on Exam)")
+    st.dataframe(data=filtered_df)
+
+    st.subheader("st.table() — Static Table (No Sorting/Scrolling)")
+    st.table(data=filtered_df)
+
+    st.subheader("st.data_editor() — Editable Table")
+    edited_df = st.data_editor(data=filtered_df)
+
+    st.write(f"Total filtered sales: **{filtered_df['Sales'].sum()}**")
+
+    st.header("8. Charts — st.bar_chart() & st.line_chart()")
+    chart_series = filtered_df.set_index("Month")["Sales"]
+
+    st.subheader("st.bar_chart()")
+    st.bar_chart(data=chart_series)
+
+    st.subheader("st.line_chart()")
+    st.line_chart(data=chart_series, height=250)
